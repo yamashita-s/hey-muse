@@ -39,7 +39,7 @@ var (
 )
 
 const (
-	CaptureDevice = 22
+	CaptureDevice = 2
 
 	// maxMics is the largest Mics this build has to hold, so the beamformer can size its arrays at
 	// compile time and count microphones at run time.

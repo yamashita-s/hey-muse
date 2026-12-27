@@ -26,7 +26,7 @@ import (
 // loopback layout are the device's own — see device_dot.go and device_cronos.go.
 const (
 	Rate = 16000
-	Bits = 24
+	Bits = 32
 
 	Card = 0
 
@@ -202,7 +202,7 @@ func (s *Source) open() error {
 	pcm, err := alsa.Open(Card, CaptureDevice, alsa.Config{
 		Channels:   Channels,
 		Rate:       Rate,
-		Format:     alsa.FormatS24_3LE,
+		Format:     alsa.FormatS24_LE,
 		Bits:       Bits,
 		PeriodSize: period,
 		Periods:    periods,
@@ -299,8 +299,8 @@ func decode(raw []byte, first, n int) [][]int16 {
 	for f := range frames {
 		off := f * frameBytes
 		for c := range out {
-			at := off + (first+c)*3
-			out[c][f] = int16(audio.DecodeS24LE3(raw[at:at+3]) >> 8)
+			at := off + (first+c)*4
+			out[c][f] = int16(audio.DecodeS24LE3(raw[at:at+4]) >> 8)
 		}
 	}
 	return out
@@ -493,8 +493,8 @@ func Mono(raw []byte) []int16 {
 
 	out := make([]int16, len(raw)/frameBytes)
 	for i := range out {
-		o := i*frameBytes + CenterMic*3
-		out[i] = int16(audio.DecodeS24LE3(raw[o:o+3]) >> 8)
+		o := i*frameBytes + CenterMic*4
+		out[i] = int16(audio.DecodeS24LE3(raw[o:o+4]) >> 8)
 	}
 	return out
 }

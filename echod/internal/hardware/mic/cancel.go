@@ -215,8 +215,8 @@ func referenceInto(raw []byte, dst []int16) {
 
 	frames := min(len(raw)/frameBytes, len(dst))
 	for f := range frames {
-		o := f*frameBytes + RefFirst*3
-		dst[f] = int16(audio.DecodeS24LE3(raw[o:o+3]) >> 8)
+		o := f*frameBytes + RefFirst*4
+		dst[f] = int16(audio.DecodeS24LE3(raw[o:o+4]) >> 8)
 	}
 	for f := frames; f < len(dst); f++ {
 		dst[f] = 0
