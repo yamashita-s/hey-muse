@@ -162,3 +162,11 @@ Muse モードでは使わないため放置している既知の差異:
 ## ライセンス
 
 本リポジトリは MIT License（LICENSE 参照）。この athena 対応も同じ条件で公開する。
+
+## 日本語フォント対応（v4）
+
+- 標準の Go フォントには日本語グリフが無く、画面上の日本語がすべて豆腐（□）になっていたのを修正した。
+- フォントは **Noto Sans JP**（Regular / Bold）を採用。可変フォントから wght=400 / 700 の静的インスタンスを生成し、`echod/internal/feature/display/fonts/` に同梱して `textfont.go` から `go:embed` で埋め込んだ。ライセンスは SIL OFL 1.1（`fonts/OFL.txt` 同梱）。
+- `render.go` / `drawn.go` / `render_styles.go` / `sheet_widgets.go`（spot ビルド側の3ファイル含む）のテキスト描画をすべてこのフォント経由に統一した。MDI アイコンフォントは無変更。
+- あわせて折り返しを修正：空白の無い日本語文が1単語扱いで行幅をはみ出していたため、`paint.breakWord` を追加し、実測幅を見ながらルーン境界で分割するようにした。
+- 2026-12-27、Echo Show 8（第2世代・athena）実機で日本語が正しく表示されることを確認済み。
