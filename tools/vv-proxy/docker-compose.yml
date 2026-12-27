@@ -1,0 +1,10 @@
+services:
+  vv-proxy:
+    build: .
+    container_name: vv-proxy
+    restart: unless-stopped
+    environment:
+      - VV_BASE=http://192.168.1.10:50021 # set to your VOICEVOX engine address
+      - VV_SPEAKER=2
+    ports:
+      - "8787:8787"
