@@ -64,6 +64,7 @@ const (
 	// FormatS24_3LE is 24 bits packed into 3 bytes — the only format the Echo Dot's
 	// capture codec accepts.
 	FormatS24_3LE = 32
+	FormatS24_LE  = 6
 )
 
 // ioc builds an ioctl request number the same way asm-generic/ioctl.h does.
