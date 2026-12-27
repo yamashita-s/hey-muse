@@ -50,7 +50,7 @@ const (
 
 const (
 	Card           = 0
-	PlaybackDevice = 23
+	PlaybackDevice = 0
 )
 
 // OutputMode selects automatic routing, the speaker, headphones when plugged in, or both at once.
