@@ -8,7 +8,7 @@ import (
 
 // Channels splits an interleaved S24_3LE buffer into per-channel float slices.
 func Channels(raw []byte, chans int) [][]float64 {
-	frameBytes := chans * 3
+	frameBytes := chans * 4
 	frames := len(raw) / frameBytes
 
 	out := make([][]float64, chans)
@@ -18,7 +18,7 @@ func Channels(raw []byte, chans int) [][]float64 {
 	for f := 0; f < frames; f++ {
 		off := f * frameBytes
 		for c := 0; c < chans; c++ {
-			out[c][f] = float64(DecodeS24LE3(raw[off+c*3:]))
+			out[c][f] = float64(DecodeS24LE3(raw[off+c*4:]))
 		}
 	}
 	return out

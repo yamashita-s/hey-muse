@@ -11,7 +11,7 @@ const FullScale = 1 << 23
 
 // DecodeS24LE3 sign-extends one packed 24-bit little-endian sample.
 func DecodeS24LE3(b []byte) int32 {
-	v := int32(b[0]) | int32(b[1])<<8 | int32(b[2])<<16
+	v := int32(uint32(b[0]) | uint32(b[1])<<8 | uint32(b[2])<<16 | uint32(b[3])<<24)
 	if v&0x800000 != 0 {
 		v |= ^0xFFFFFF
 	}
