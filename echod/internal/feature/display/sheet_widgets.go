@@ -11,8 +11,6 @@ import (
 	"sync"
 
 	"golang.org/x/image/font"
-	"golang.org/x/image/font/gofont/gobold"
-	"golang.org/x/image/font/gofont/goregular"
 	"golang.org/x/image/font/opentype"
 	"golang.org/x/image/math/fixed"
 )
@@ -152,21 +150,23 @@ func (r *paint) width(face font.Face, s string) int {
 }
 
 // wrap breaks text into lines no wider than maxW, on spaces; a single word wider than the line is
-// left to overflow rather than split.
+// split between runes instead (breakWord), since Japanese text has no spaces to break on.
 func (r *paint) wrap(face font.Face, s string, maxW int) []string {
 	var lines []string
 	var line string
 	for _, word := range strings.Fields(s) {
-		try := word
-		if line != "" {
-			try = line + " " + word
+		for _, piece := range r.breakWord(face, word, maxW) {
+			try := piece
+			if line != "" {
+				try = line + " " + piece
+			}
+			if line != "" && r.width(face, try) > maxW {
+				lines = append(lines, line)
+				line = piece
+				continue
+			}
+			line = try
 		}
-		if line != "" && r.width(face, try) > maxW {
-			lines = append(lines, line)
-			line = word
-			continue
-		}
-		line = try
 	}
 	if line != "" {
 		lines = append(lines, line)
@@ -358,8 +358,7 @@ func faces() sheetFaces {
 // sheetFacesAt builds the same set through a scale, for a panel that is not the one these sizes were
 // chosen on. Not cached: a process draws on one screen, so this is built once per renderer.
 func sheetFacesAt(s func(int) int) sheetFaces {
-	bold, _ := opentype.Parse(gobold.TTF)
-	regular, _ := opentype.Parse(goregular.TTF)
+	regular, bold := notoFonts()
 	f := func(fn *opentype.Font, size int) font.Face {
 		fc, _ := opentype.NewFace(fn, &opentype.FaceOptions{Size: float64(s(size)), DPI: 72, Hinting: font.HintingFull})
 		return fc

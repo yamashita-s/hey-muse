@@ -12,8 +12,6 @@ import (
 	"time"
 
 	"golang.org/x/image/font"
-	"golang.org/x/image/font/gofont/gobold"
-	"golang.org/x/image/font/gofont/goregular"
 	"golang.org/x/image/font/opentype"
 
 	"github.com/HuskerMinion/techo5/echod/internal/config"
@@ -259,13 +257,9 @@ type roundRenderer struct {
 }
 
 func newRoundRenderer(dst *image.RGBA) *roundRenderer {
-	bold, err := opentype.Parse(gobold.TTF)
-	if err != nil {
-		panic(err)
-	}
-	regular, err := opentype.Parse(goregular.TTF)
-	if err != nil {
-		panic(err)
+	regular, bold := notoFonts()
+	if regular == nil || bold == nil {
+		panic("parsing the text fonts failed")
 	}
 	face := func(f *opentype.Font, size float64) font.Face {
 		fc, err := opentype.NewFace(f, &opentype.FaceOptions{Size: size, DPI: 72, Hinting: font.HintingFull})

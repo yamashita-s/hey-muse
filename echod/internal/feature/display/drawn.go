@@ -9,8 +9,6 @@ import (
 	"sync"
 
 	"golang.org/x/image/font"
-	"golang.org/x/image/font/gofont/gobold"
-	"golang.org/x/image/font/gofont/goregular"
 	"golang.org/x/image/font/opentype"
 
 	"github.com/HuskerMinion/techo5/echod/internal/feature/dashboard"
@@ -64,8 +62,7 @@ type textKey struct {
 // tiles, whose words grow with them past the fixed sizes the rest of the page uses.
 func (r *paint) textFace(bold bool, size int) font.Face {
 	textFontsOnce.Do(func() {
-		textFonts[0], _ = opentype.Parse(goregular.TTF)
-		textFonts[1], _ = opentype.Parse(gobold.TTF)
+		textFonts[0], textFonts[1] = notoFonts()
 	})
 	f := textFonts[0]
 	if bold {
@@ -111,21 +108,45 @@ func (r *paint) iconFace(size int) font.Face {
 	return fc
 }
 
+// breakWord splits a word that is wider than w on its own into pieces no wider than w, breaking
+// between runes: a language written without spaces, Japanese among them, arrives as one long word
+// that the space-splitting wrappers would otherwise leave to overflow its line whole.
+func (r *paint) breakWord(face font.Face, word string, w int) []string {
+	if w <= 0 || r.width(face, word) <= w {
+		return []string{word}
+	}
+	var pieces []string
+	piece := ""
+	for _, ch := range word {
+		if piece != "" && r.width(face, piece+string(ch)) > w {
+			pieces = append(pieces, piece)
+			piece = ""
+		}
+		piece += string(ch)
+	}
+	if piece != "" {
+		pieces = append(pieces, piece)
+	}
+	return pieces
+}
+
 // wrapLines breaks text into lines no wider than w.
 func (r *paint) wrapLines(face font.Face, text string, w int) []string {
 	var lines []string
 	line := ""
 	for _, word := range strings.Fields(text) {
-		try := word
-		if line != "" {
-			try = line + " " + word
+		for _, piece := range r.breakWord(face, word, w) {
+			try := piece
+			if line != "" {
+				try = line + " " + piece
+			}
+			if line != "" && r.width(face, try) > w {
+				lines = append(lines, line)
+				line = piece
+				continue
+			}
+			line = try
 		}
-		if line != "" && r.width(face, try) > w {
-			lines = append(lines, line)
-			line = word
-			continue
-		}
-		line = try
 	}
 	if line != "" {
 		lines = append(lines, r.fit(face, line, w))

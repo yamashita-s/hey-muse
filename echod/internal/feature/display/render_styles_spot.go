@@ -15,8 +15,6 @@ import (
 	"github.com/HuskerMinion/techo5/echod/internal/lib/locale"
 	xdraw "golang.org/x/image/draw"
 	"golang.org/x/image/font"
-	"golang.org/x/image/font/gofont/gobold"
-	"golang.org/x/image/font/gofont/goregular"
 	"golang.org/x/image/font/opentype"
 	"golang.org/x/image/math/fixed"
 )
@@ -40,8 +38,7 @@ type spotFaceKey struct {
 // that fits its words to the circle keeps a handful rather than one per pixel.
 func (r *roundRenderer) styleFace(bold bool, size int) font.Face {
 	spotStyleFont.once.Do(func() {
-		spotStyleFont.bold, _ = opentype.Parse(gobold.TTF)
-		spotStyleFont.regular, _ = opentype.Parse(goregular.TTF)
+		spotStyleFont.regular, spotStyleFont.bold = notoFonts()
 	})
 	px := max(size/2*2, 8)
 	k := spotFaceKey{bold, px}

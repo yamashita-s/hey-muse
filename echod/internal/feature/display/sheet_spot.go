@@ -11,8 +11,6 @@ import (
 	"time"
 
 	"golang.org/x/image/font"
-	"golang.org/x/image/font/gofont/gobold"
-	"golang.org/x/image/font/gofont/goregular"
 	"golang.org/x/image/font/opentype"
 
 	"github.com/HuskerMinion/techo5/echod/internal/config"
@@ -217,8 +215,7 @@ func init() {
 
 // spotFaces are the settings screen's text sizes on the round panel, a size down from the Show's.
 var spotFaces = sync.OnceValue(func() *sheetFaces {
-	bold, _ := opentype.Parse(gobold.TTF)
-	regular, _ := opentype.Parse(goregular.TTF)
+	regular, bold := notoFonts()
 	f := func(fn *opentype.Font, size float64) font.Face {
 		fc, _ := opentype.NewFace(fn, &opentype.FaceOptions{Size: size, DPI: 72, Hinting: font.HintingFull})
 		return fc

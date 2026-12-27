@@ -13,8 +13,6 @@ import (
 	"time"
 
 	"golang.org/x/image/font"
-	"golang.org/x/image/font/gofont/gobold"
-	"golang.org/x/image/font/gofont/goregular"
 	"golang.org/x/image/font/opentype"
 
 	"github.com/HuskerMinion/techo5/echod/internal/lib/hass"
@@ -42,8 +40,7 @@ type styleFaceKey struct {
 // fraction of a pixel.
 func (r *renderer) styleFace(bold bool, size int) font.Face {
 	styleFont.once.Do(func() {
-		styleFont.bold, _ = opentype.Parse(gobold.TTF)
-		styleFont.regular, _ = opentype.Parse(goregular.TTF)
+		styleFont.regular, styleFont.bold = notoFonts()
 	})
 	px := max(r.s(size)/4*4, 8)
 	k := styleFaceKey{bold, px}
